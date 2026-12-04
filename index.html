@@ -1,0 +1,58 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="apple-mobile-web-app-capable" content="yes"><title>Left Ear Boost</title>
+<style>:root{color-scheme:light dark}body{font:16px/1.5 system-ui;max-width:600px;margin:auto;padding:16px}audio,input[type=range]{width:100%}button,input{font:inherit}li{display:flex;gap:8px;margin:8px 0}li button:first-child{flex:1;text-align:left;padding:8px}td input{width:70px}</style></head><body>
+<h1>Left Ear Boost</h1><p id="msg" role="status"></p><audio id="player" controls></audio>
+<label><input type="checkbox" id="on" checked> Boost on</label>
+<h2>Songs</h2><input type="file" id="file" accept="audio/*" multiple><ul id="list"></ul>
+<details><summary>Audiogram (dB HL)</summary><table><tr><th>Hz</th><th>Left</th><th>Right</th></tr><tbody id="rows"></tbody></table><label>Strength <b id="sv"></b><input type="range" id="str" min="0" max="75" value="40"></label></details>
+<p>Start with the volume low. This is not a hearing aid. Keep your original song files.</p>
+<script>
+const F=[250,500,1000,2000,3000,4000,6000,8000],$=i=>document.getElementById(i);
+let saved={};try{saved=JSON.parse(localStorage.getItem('ear'))||{}}catch(e){}
+$('rows').innerHTML=F.map((f,i)=>`<tr><td>${f}</td>`+['L','R'].map(e=>`<td><input type="number" id="${e}${i}" aria-label="${e} ${f} Hz" min="-10" max="120" step="5" value="0"></td>`).join('')+'</tr>').join('');
+for(const k in saved)if($(k))$(k).value=saved[k];
+$('sv').textContent=$('str').value+'%';
+const probe=new OfflineAudioContext(1,1,48000);
+const mk=(c,f)=>{const n=c.createBiquadFilter();n.type='peaking';n.frequency.value=f;n.Q.value=1.4;return n};
+const test=F.map(f=>mk(probe,f));
+function response(g,freqs){const t=new Float32Array(freqs),m=new Float32Array(t.length),p=new Float32Array(t.length),out=freqs.map(()=>0);
+ test.forEach((n,i)=>{n.gain.value=g[i];n.getFrequencyResponse(t,m,p);m.forEach((x,j)=>out[j]+=20*Math.log10(x))});return out}
+
+function settings(){
+ const s=$('str').value/100,want=F.map((f,i)=>Math.min(20,Math.max(0,$('L'+i).value-$('R'+i).value)*s));
+ let g=want.slice();for(let k=0;k<30;k++){const got=response(g,F);g=g.map((x,i)=>Math.max(-24,Math.min(24,x+.5*(want[i]-got[i]))))}
+ return {g,head:Math.max(0,...response(g,Array.from({length:200},(_,i)=>100*Math.pow(200,i/199))))}}
+function wav(buf){const n=buf.length,v=new DataView(new ArrayBuffer(44+n*4)),str=(o,s)=>[...s].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));
+ str(0,'RIFF');v.setUint32(4,36+n*4,true);str(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,2,true);v.setUint32(24,buf.sampleRate,true);v.setUint32(28,buf.sampleRate*4,true);v.setUint16(32,4,true);v.setUint16(34,16,true);str(36,'data');v.setUint32(40,n*4,true);
+ for(let c=0;c<2;c++){const d=buf.getChannelData(c);for(let i=0;i<n;i++)v.setInt16(44+i*4+c*2,Math.max(-1,Math.min(1,d[i]))*32767,true)}
+ return new Blob([v],{type:'audio/wav'})}
+async function process(blob,on){
+ const {g,head}=settings();
+ const audio=await new OfflineAudioContext(2,1,44100).decodeAudioData(await blob.arrayBuffer());
+ const c=new OfflineAudioContext(2,audio.length,44100),src=c.createBufferSource();src.buffer=audio;
+ const pre=c.createGain();pre.channelCount=2;pre.channelCountMode='explicit';pre.gain.value=Math.pow(10,-(head+1)/20);
+ const split=c.createChannelSplitter(2),merge=c.createChannelMerger(2);src.connect(pre).connect(split);
+ let node;F.forEach((f,i)=>{const n=mk(c,f);n.gain.value=on?g[i]:0;i?node.connect(n):split.connect(n,0);node=n});
+ node.connect(merge,0,0);split.connect(merge,1,1);merge.connect(c.destination);src.start();
+ return wav(await c.startRendering())}
+const db=new Promise((ok,no)=>{const r=indexedDB.open('ear',1);r.onupgradeneeded=()=>r.result.createObjectStore('songs');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+async function store(mode,fn){const d=await db;return new Promise((ok,no)=>{const t=d.transaction('songs',mode),r=fn(t.objectStore('songs'));t.oncomplete=()=>ok(r.result);t.onerror=t.onabort=()=>no(t.error)})}
+let names=[],current,job=0;
+async function list(){names=await store('readonly',s=>s.getAllKeys());$('list').textContent='';
+ for(const n of names){const li=document.createElement('li'),p=document.createElement('button'),x=document.createElement('button');
+  p.textContent=n;p.onclick=()=>load(n);x.textContent='Delete';x.onclick=async()=>{await store('readwrite',s=>s.delete(n));list()};li.append(p,x);$('list').append(li)}}
+async function load(name){const id=++job,p=$('player');p.pause();current=name;$('msg').textContent='Preparing '+name+'...';
+ try{const out=await process(await store('readonly',s=>s.get(name)),$('on').checked);if(id!==job)return;
+  URL.revokeObjectURL(p.src);p.src=URL.createObjectURL(out);$('msg').textContent=name;
+  p.play().catch(()=>$('msg').textContent='Ready. Press play: '+name)}
+ catch(e){$('msg').textContent='Could not play '+name}}
+$('file').onchange=async e=>{for(const f of e.target.files){$('msg').textContent='Saving '+f.name;
+  try{await store('readwrite',s=>s.put(f,f.name))}catch(x){$('msg').textContent='Could not save '+f.name;return}}
+ $('msg').textContent='Saved';list()};
+$('player').onended=()=>{const n=names[names.indexOf(current)+1];if(n)load(n)};
+function changed(){const o={};document.querySelectorAll('input[type=number],#str').forEach(e=>o[e.id]=e.value);try{localStorage.setItem('ear',JSON.stringify(o))}catch(e){}
+ $('sv').textContent=$('str').value+'%';if(current)load(current)}
+document.querySelectorAll('input[type=number],#str,#on').forEach(e=>e.onchange=changed);
+navigator.storage?.persist?.();
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>$('msg').textContent||='Ready for offline use');
+list();
+</script></body></html>
