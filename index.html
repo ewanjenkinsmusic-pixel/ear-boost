@@ -95,8 +95,8 @@ li.lift{position:relative;z-index:5;box-shadow:0 10px 26px #0008!important}
 :root[data-theme=aero] :is(.panel .search,td input){background:rgba(255,255,255,.75)}
 :root[data-theme=aero] #sheet{background:#04304a66}
 /* bubbles */
-#bubbles{display:none;position:fixed;inset:0;z-index:12;pointer-events:none;overflow:hidden}:root:is([data-theme=aero],[data-theme=glass]) #bubbles{display:block}
-.bub{position:absolute;bottom:0;width:var(--s);height:var(--s);margin-bottom:calc(var(--s)*-1.2);pointer-events:auto;touch-action:manipulation;cursor:pointer;will-change:transform;animation:bubrise var(--d) linear var(--w) infinite both,bubsway var(--sw) ease-in-out var(--w) infinite alternate}
+#bubbles{display:none;position:fixed;inset:0;z-index:12;pointer-events:none;overflow:hidden}#bubbles{display:block}
+.bub{transition:width .5s,height .5s;position:absolute;bottom:0;width:var(--s);height:var(--s);margin-bottom:calc(var(--s)*-1.2);pointer-events:auto;touch-action:manipulation;cursor:pointer;will-change:transform;animation:bubrise var(--d) linear var(--w) infinite both,bubsway var(--sw) ease-in-out var(--w) infinite alternate}
 .bub i{display:block;width:100%;height:100%;border-radius:50%;background:radial-gradient(circle at 30% 26%,rgba(255,255,255,.95) 0 7%,rgba(255,255,255,.35) 16%,rgba(120,240,255,.16) 55%,rgba(90,255,170,.32) 100%);border:1.5px solid rgba(255,255,255,.75);box-shadow:inset 0 -6px 14px rgba(0,255,200,.28),inset 0 6px 10px rgba(255,255,255,.5),0 2px 8px rgba(0,120,200,.25)}
 .bub.pop{pointer-events:none}.bub.pop i{animation:bubpop .3s ease-out forwards}
 .bub.pop::after{content:'';position:absolute;inset:-25%;border-radius:50%;border:2px solid rgba(255,255,255,.95);animation:bubring .3s ease-out forwards}
@@ -124,6 +124,8 @@ li.lift{position:relative;z-index:5;box-shadow:0 10px 26px #0008!important}
 :root[data-theme=glass] .bub::before{content:'';position:absolute;z-index:1;left:17%;top:9%;width:36%;height:19%;border-radius:50%;background:linear-gradient(180deg,#fff,rgba(255,255,255,0));transform:rotate(-30deg);filter:blur(.8px)}
 :root[data-theme=glass] .bub::after{content:'';position:absolute;z-index:1;right:14%;bottom:13%;width:22%;height:11%;border-radius:50%;background:linear-gradient(0deg,rgba(255,255,255,.7),rgba(255,255,255,0));transform:rotate(-38deg);filter:blur(1px)}
 :root[data-theme=glass] .bub.pop::after{inset:-25%;left:auto;right:auto;bottom:auto;width:auto;height:auto;background:none;transform:none;filter:none}
+/* diamond borders on glass text boxes: faceted prismatic edge */
+:root[data-theme=glass] :is(.search,td input,#pname){border:3px solid transparent;background:linear-gradient(rgba(249,252,255,.96),rgba(249,252,255,.96)) padding-box,repeating-linear-gradient(62deg,rgba(255,255,255,.85) 0 3px,rgba(255,255,255,0) 3px 12px) border-box,repeating-linear-gradient(118deg,#fff 0 7px,#9ccfff 7px 12px,#fff 12px 15px,#ffc0ea 15px 21px,#fff 21px 26px,#c2b0ff 26px 31px,#fff 31px 34px,#9af0ff 34px 40px,#fff 40px 44px,#ffe1ac 44px 49px) border-box;box-shadow:0 0 0 1px rgba(255,255,255,.9),0 0 12px rgba(255,255,255,.95),0 3px 12px rgba(60,90,200,.28),inset 0 0 6px rgba(150,190,255,.35)}
 /* underlined page titles */
 #songs h2{text-decoration:underline;text-underline-offset:6px}
 /* bubble game counter */
@@ -133,6 +135,13 @@ li.lift{position:relative;z-index:5;box-shadow:0 10px 26px #0008!important}
 #score.up{animation:scoreup .5s ease-out}@keyframes scoreup{30%{transform:scale(1.18)}}
 .plus{position:absolute;z-index:14;pointer-events:none;font-size:22px;color:#fff;text-shadow:0 1px 4px #0a3a8a,0 0 8px #0a3a8a;animation:plus .8s ease-out forwards}
 @keyframes plus{to{transform:translateY(-46px);opacity:0}}
+/* bubble field mode: the app slides away, leaving only bubbles */
+main,nav,#mini{transition:transform .9s cubic-bezier(.65,0,.35,1),visibility 0s}
+body.field{overflow:hidden}body.field main{transform:translateY(-100%);visibility:hidden;pointer-events:none;transition:transform .9s cubic-bezier(.65,0,.35,1),visibility 0s .9s}
+body.field :is(nav,#mini){transform:translateY(-130vh)!important;visibility:hidden;pointer-events:none;transition:transform .9s cubic-bezier(.65,0,.35,1),visibility 0s .9s}
+#fieldback{display:none;position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 18px);margin:auto;width:max-content;z-index:13}body.field #fieldback{display:block}
+#score .dot{position:absolute;left:-20px;top:50%;margin-top:-7px;width:14px;height:14px;border-radius:50%;background:#ff2d2d;box-shadow:0 0 10px #ff2d2d;animation:blink .6s steps(2,jump-none) infinite}
+@keyframes blink{50%{opacity:.1}}
 /* cover tint, toast */
 #tint{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:0;transition:opacity .5s}#tint.on{opacity:1}
 .toast{position:fixed;top:calc(env(safe-area-inset-top) + 12px);left:0;right:0;margin:auto;width:max-content;max-width:calc(100% - 32px);z-index:40;padding:10px 18px;border-radius:999px;background:var(--card);color:var(--fg);border:1px solid var(--line);box-shadow:0 6px 20px #0005;pointer-events:none;animation:toastin .2s ease-out}
@@ -551,37 +560,50 @@ function grab(h,li,ul){
   const t=up?li.previousElementSibling:li.nextElementSibling;if(!t)return;up?t.before(li):t.after(li);h.focus();commitOrder(ul)})}
 $('editorder').onclick=()=>{editing=editing==='list'?'':'list';$('qsong').value='';list()};
 $('qedit').onclick=()=>{editing=editing==='upnext'?'':'upnext';list()};
-// ===== Frutiger Aero bubbles =====
+// ===== Bubbles (every theme), pop sound, and the bubble game (Aero and Liquid Glass) =====
 const bubbleBox=el('div');bubbleBox.id='bubbles';bubbleBox.setAttribute('aria-hidden','true');document.body.append(bubbleBox);
-const bubShape=b=>{b.style.setProperty('--s',(26+Math.random()*58).toFixed(0)+'px');b.style.left=(Math.random()*92).toFixed(1)+'%'};
-function bubTiming(b,first){const d=16+Math.random()*18;b.style.setProperty('--d',d.toFixed(1)+'s');b.style.setProperty('--sw',(3+Math.random()*3).toFixed(1)+'s');
- b.style.setProperty('--w',(first?-Math.random()*d:.4+Math.random()*3).toFixed(1)+'s')}
-for(let i=0;i<9;i++){const b=el('div','bub');b.append(el('i'));bubShape(b);bubTiming(b,true);bubbleBox.append(b)}
-// Small synthesized pop: a quick pitch-dropping blip plus a tiny noise click. Bigger bubbles pop lower.
-const POP={ctx:null,noise:null,
- play(size){try{if(!this.ctx){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;this.ctx=new AC();
-   const n=this.ctx.createBuffer(1,Math.floor(this.ctx.sampleRate*.03),this.ctx.sampleRate),d=n.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length);this.noise=n}
-  const c=this.ctx;if(c.state!=='running')c.resume();const t=c.currentTime,f=(1500-size*9)*(.85+Math.random()*.3);
-  const o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*.3,t+.08);
-  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.16,t+.005);g.gain.exponentialRampToValueAtTime(.0001,t+.1);o.connect(g).connect(c.destination);o.start(t);o.stop(t+.12);
-  const s=c.createBufferSource(),h=c.createBiquadFilter(),k=c.createGain();s.buffer=this.noise;h.type='highpass';h.frequency.value=2200;k.gain.value=.12;s.connect(h).connect(k).connect(c.destination);s.start(t)}catch(e){}}};
-// Bubble game: every pop scores the current multiplier. The multiplier steps up after 10, then 15, 20 and 20 more pops. The round resets every 2 minutes.
-const GAME={tiers:[[1,10],[1.5,15],[2,20],[3,20],[5,Infinity]],ROUND:120000,score:0,pops:0,t0:Date.now(),best:0,box:null,
- init(){this.box=el('div');this.box.id='score';this.box.setAttribute('aria-hidden','true');this.box.innerHTML='<b></b><span></span>';document.body.append(this.box);
+// Bubble game. Every pop scores the current multiplier, which steps up after 10, then 15, 20 and 20 more pops.
+// Faster rise as you pop, smaller bubbles from 50 points, a warning dot at 45 pops and the field takeover at 50 pops. Rounds reset every 2 minutes.
+const GAME={tiers:[[1,10],[1.5,15],[2,20],[3,20],[5,Infinity]],ROUND:120000,WARN:45,FIELD:50,SMALL:50,score:0,pops:0,t0:Date.now(),best:0,box:null,field:false,shrunk:false,
+ on:()=>['aero','glass'].includes(document.documentElement.dataset.theme),
+ speed(){return this.on()?Math.max(.35,1/(1+this.pops*.025)):1},
+ size(){return this.on()&&this.score>=this.SMALL?.6:1},
+ init(){this.box=el('div');this.box.id='score';this.box.setAttribute('aria-hidden','true');this.box.innerHTML='<i class="dot" hidden></i><b></b><span></span>';document.body.append(this.box);
+  const back=btn('btn','Back to app',()=>this.exitField());back.id='fieldback';document.body.append(back);
   try{this.best=+localStorage.getItem('earbest')||0}catch(e){}this.draw();setInterval(()=>this.tick(),250)},
  tier(){let left=this.pops;for(const [m,n] of this.tiers){if(left<n)return m;left-=n}},
  fmt:n=>Number.isInteger(n)?''+n:n.toFixed(1),
- tick(){if(Date.now()-this.t0>=this.ROUND)this.reset();this.draw()},
- reset(){if(this.score>0){const nb=this.score>this.best;if(nb){this.best=this.score;try{localStorage.setItem('earbest',this.best)}catch(e){}}toast('Round over: '+this.fmt(this.score)+' points'+(nb?' (new best!)':''))}
-  this.score=0;this.pops=0;this.t0=Date.now()},
+ tick(){if(Date.now()-this.t0>=this.ROUND)this.reset();if(this.field&&!this.on())this.exitField();this.draw()},
+ reset(){if(this.score>0&&this.on()){const nb=this.score>this.best;if(nb){this.best=this.score;try{localStorage.setItem('earbest',this.best)}catch(e){}}toast('Round over: '+this.fmt(this.score)+' points'+(nb?' (new best!)':''))}
+  this.score=0;this.pops=0;this.shrunk=false;this.t0=Date.now();this.exitField()},
  draw(){const left=Math.max(0,Math.ceil((this.ROUND-(Date.now()-this.t0))/1000));
-  this.box.firstChild.textContent='★ '+this.fmt(this.score);this.box.lastChild.textContent=this.fmt(this.tier())+'x · '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0')},
- pop(b){if(Date.now()-this.t0>=this.ROUND)this.reset();const before=this.tier(),m=before;this.score=Math.round((this.score+m)*10)/10;this.pops++;
+  this.box.children[1].textContent='★ '+this.fmt(this.score);this.box.children[2].textContent=this.fmt(this.tier())+'x · '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0');
+  this.box.firstChild.hidden=!(this.pops>=this.WARN&&!this.field)},
+ enterField(){if(this.field)return;this.field=true;close();setFull(false);scrollTo(0,0);document.body.classList.add('field');
+  for(let i=0;i<5;i++){const b=addBubble(true);b.classList.add('extra')}},
+ exitField(){if(!this.field)return;this.field=false;document.body.classList.remove('field');bubbleBox.querySelectorAll('.extra').forEach(b=>b.remove());this.draw()},
+ pop(b){if(!this.on())return;if(Date.now()-this.t0>=this.ROUND)this.reset();const m=this.tier();this.score=Math.round((this.score+m)*10)/10;this.pops++;
+  if(!this.shrunk&&this.score>=this.SMALL){this.shrunk=true;bubbleBox.querySelectorAll('.bub:not(.pop)').forEach(x=>x.style.setProperty('--s',(parseFloat(x.style.getPropertyValue('--s'))*.6).toFixed(0)+'px'))}
+  if(this.pops>=this.FIELD)this.enterField();
   this.draw();this.box.classList.remove('up');void this.box.offsetWidth;this.box.classList.add('up');
   const r=b.getBoundingClientRect(),t=el('div','plus','+'+this.fmt(m));t.style.left=(r.left+r.width/2-14)+'px';t.style.top=(r.top+r.height/2-14)+'px';t.onanimationend=()=>t.remove();bubbleBox.append(t)}};
+const bubShape=b=>{b.style.setProperty('--s',((26+Math.random()*58)*GAME.size()).toFixed(0)+'px');b.style.left=(Math.random()*92).toFixed(1)+'%'};
+const bubSpeed=b=>b.style.setProperty('--d',((16+Math.random()*18)*GAME.speed()).toFixed(1)+'s');
+function bubTiming(b,first){bubSpeed(b);b.style.setProperty('--sw',(3+Math.random()*3).toFixed(1)+'s');
+ b.style.setProperty('--w',(first?-Math.random()*(parseFloat(b.style.getPropertyValue('--d'))):.4+Math.random()*3).toFixed(1)+'s')}
+function addBubble(first){const b=el('div','bub');b.append(el('i'));bubShape(b);bubTiming(b,first);bubbleBox.append(b);return b}
+for(let i=0;i<9;i++)addBubble(true);
 GAME.init();
+// Small synthesized pop: a quick low thump with a very fast pitch drop and a tiny click. Bigger bubbles pop lower.
+const POP={ctx:null,noise:null,
+ play(size){try{if(!this.ctx){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;this.ctx=new AC();
+   const n=this.ctx.createBuffer(1,Math.floor(this.ctx.sampleRate*.008),this.ctx.sampleRate),d=n.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length);this.noise=n}
+  const c=this.ctx;if(c.state!=='running')c.resume();const t=c.currentTime,f=(560-size*2.4)*(.92+Math.random()*.16);
+  const o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.setValueAtTime(f*1.7,t);o.frequency.exponentialRampToValueAtTime(f*.45,t+.04);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.45,t+.002);g.gain.exponentialRampToValueAtTime(.0001,t+.075);o.connect(g).connect(c.destination);o.start(t);o.stop(t+.09);
+  const s=c.createBufferSource(),lp=c.createBiquadFilter(),k=c.createGain();s.buffer=this.noise;lp.type='lowpass';lp.frequency.value=2500;k.gain.value=.3;s.connect(lp).connect(k).connect(c.destination);s.start(t)}catch(e){}}};
 bubbleBox.addEventListener('pointerdown',e=>{const b=e.target.closest('.bub');if(!b||b.classList.contains('pop'))return;e.preventDefault();b.classList.add('pop');GAME.pop(b);POP.play(parseFloat(b.style.getPropertyValue('--s'))||50);try{navigator.vibrate?.(10)}catch(x){}});
-bubbleBox.addEventListener('animationiteration',e=>{if(e.animationName==='bubrise')bubShape(e.target)});
+bubbleBox.addEventListener('animationiteration',e=>{if(e.animationName==='bubrise'){bubShape(e.target);bubSpeed(e.target)}});
 bubbleBox.addEventListener('animationend',e=>{if(e.animationName!=='bubpop')return;const b=e.target.parentElement;
  b.classList.remove('pop');bubShape(b);bubTiming(b,false);b.style.animation='none';void b.offsetWidth;b.style.animation=''});
 draw();list();
